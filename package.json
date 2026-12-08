@@ -1,0 +1,60 @@
+{
+  "name": "vinyl-deck",
+  "version": "0.1.1",
+  "description": "A small photoreal turntable that sits in a corner of your site and plays a track. Zero-dependency web component.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/madebyalexander/vinyl-deck.git"
+  },
+  "homepage": "https://vinyl-deck.pages.dev",
+  "bugs": {
+    "url": "https://github.com/madebyalexander/vinyl-deck/issues"
+  },
+  "main": "./dist/vinyl-deck.js",
+  "module": "./dist/vinyl-deck.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/vinyl-deck.js",
+  "jsdelivr": "./dist/vinyl-deck.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/vinyl-deck.js"
+    },
+    "./iife": "./dist/vinyl-deck.iife.js",
+    "./react": {
+      "types": "./dist/react.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": true,
+  "keywords": [
+    "web-component",
+    "custom-element",
+    "music-player",
+    "turntable",
+    "vinyl",
+    "audio",
+    "widget"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && cp types/react.d.ts dist/react.d.ts",
+    "prepublishOnly": "npm run build",
+    "test": "vitest run",
+    "check": "node scripts/check.cjs",
+    "size": "node scripts/size.mjs",
+    "typecheck": "tsc --noEmit",
+    "demo": "npm run build && node scripts/serve.cjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.0.0",
+    "typescript": "^5.6.0",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  }
+}

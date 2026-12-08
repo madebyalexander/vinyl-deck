@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>vinyl-deck check</title>
+<script>
+  window.__ms = {}; window.__ev = [];
+  if (navigator.mediaSession) { const o = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession); navigator.mediaSession.setActionHandler = (a, f) => { window.__ms[a] = f; try { o(a, f); } catch (e) {} }; }
+  ['statechange', 'play', 'pause', 'ended', 'trackchange', 'error'].forEach((t) => addEventListener(t, (e) => __ev.push([t, (e.detail && (e.detail.state || e.detail.message)) || '']), true));
+</script></head>
+<body style="margin:0;height:100vh;background:#F4F4F2">
+<vinyl-deck src="../demo/media/low-tide.mp3"></vinyl-deck>
+<script type="module" src="../dist/vinyl-deck.js"></script>
+</body></html>

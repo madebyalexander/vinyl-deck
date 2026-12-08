@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vinyl-deck · a photoreal turntable for your site</title>
+<meta name="description" content="A photoreal turntable that sits in a corner of your site and plays a track. One web component, a Framer component, MIT.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vinyl-deck.pages.dev/">
+<meta property="og:title" content="vinyl-deck · a photoreal turntable for your site">
+<meta property="og:description" content="A photoreal turntable that sits in a corner of your site and plays a track. One web component, a Framer component, MIT.">
+<meta property="og:image" content="https://vinyl-deck.pages.dev/og.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The vinyl-deck turntable with its click to play hint">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vinyl-deck · a photoreal turntable for your site">
+<meta name="twitter:description" content="A photoreal turntable that sits in a corner of your site and plays a track. One web component, a Framer component, MIT.">
+<meta name="twitter:image" content="https://vinyl-deck.pages.dev/og.jpg">
+<script>try { const t = localStorage.getItem('vd-theme'); document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; } catch (e) {}</script>
+<style>
+  /* Framer-style properties panel (canvas boards С2829 dark / С2830 light), floating; the top bar has no fill and no border. */
+  :root { --pw: 320px; --gap: 12px; --bar: 56px; --dockH: 72px; }
+  [data-theme=dark] { color-scheme: dark; --bg: #0D0D0D; --pan: #141414; --edge: rgba(255,255,255,.08); --line: rgba(255,255,255,.07); --in: rgba(255,255,255,.075); --inH: rgba(255,255,255,.12);
+    --tx: #EDEDED; --lb: #8C8C8C; --mut: #5E5E5E; --segOn: #3A3A3A; --segTx: #fff; --segSh: none; --tb: #1C1C1C; --codebg: #0B0B0B; --knob: #9A9A9A; --A: #FFFFFF; --onA: #111;
+    --ct: #7CC4FF; --ca: #C7A6FF; --cs: #9BE3B4; --cp: #6E6E6E; --sh: 0 10px 32px rgba(0,0,0,.32), 0 1px 4px rgba(0,0,0,.18); --pedge: rgba(255,255,255,.13); --dsh: 0 6px 20px rgba(0,0,0,.5); }
+  [data-theme=light] { color-scheme: light; --bg: #EFEFEF; --pan: #FFFFFF; --edge: rgba(0,0,0,.08); --line: rgba(0,0,0,.07); --in: #F3F3F3; --inH: #EAEAEA;
+    --tx: #111; --lb: #8A8A8A; --mut: #B4B4B4; --segOn: #FFFFFF; --segTx: #111; --segSh: 0 1px 2px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.06); --tb: #FFFFFF; --codebg: #F6F6F6; --knob: #fff; --A: #111; --onA: #fff;
+    --ct: #0077CC; --ca: #8A3FD1; --cs: #16804A; --cp: #9A9A9A; --sh: 0 8px 28px rgba(0,0,0,.055), 0 1px 3px rgba(0,0,0,.035); --pedge: rgba(0,0,0,.14); --dsh: 0 6px 20px rgba(0,0,0,.1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--tx); font: 12px/1.4 "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; transition: background-color .2s, color .2s; }
+  svg { display: block; flex: none; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--A); outline-offset: 1px; }
+  .row { display: flex; align-items: center; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* top bar: items lying on the canvas, no fill, no border */
+  .bar { position: fixed; left: 0; top: 0; right: calc(var(--pw) + 2 * var(--gap)); height: var(--bar); padding: 0 12px 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; border: 0; box-shadow: none; z-index: 3; }
+  .brand { gap: 10px; min-width: 0; white-space: nowrap; }
+  .brand b { font-size: 13px; font-weight: 600; }
+  .lb { color: var(--lb); }
+  .chip { font-size: 10px; font-weight: 600; border-radius: 4px; padding: 2px 5px; color: var(--lb); background: var(--in); }
+  .acts { gap: 8px; }
+  .btn { height: 30px; border-radius: 8px; padding: 0 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; border: 0; background: var(--in); color: var(--tx); text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: var(--inH); }
+  .gh .stars { display: flex; align-items: center; gap: 4px; margin-left: 2px; padding-left: 8px; border-left: 1px solid var(--line); color: var(--lb); font-variant-numeric: tabular-nums; }
+  .gh .stars[hidden] { display: none; }
+  .gh .stars b { font-weight: 600; color: var(--tx); }
+  .btn.pri { background: var(--A); color: var(--onA); }
+  .xp span { font-weight: 500; }
+  .btn.pri:hover { background: color-mix(in srgb, var(--A) 82%, var(--bg)); }
+  .btn[aria-disabled=true] { cursor: default; }
+  [data-theme=light] .bar { --in: #E2E2E2; --inH: #D7D7D7; }  /* top-bar buttons sit on the grey canvas, so they need a darker fill than the panel's inputs */
+
+  /* canvas: the page the deck sits in (always centred; its size is live; the canvas zooms like Framer's) */
+  .canvas { position: fixed; left: 0; top: var(--bar); right: calc(var(--pw) + 2 * var(--gap)); bottom: var(--dockH); contain: layout; z-index: 0; }
+  .dock { position: fixed; bottom: 16px; left: calc((100vw - var(--pw) - 2 * var(--gap)) / 2); transform: translateX(-50%); height: 44px; border-radius: 12px; background: var(--tb); box-shadow: 0 0 0 1px var(--line), var(--dsh); padding: 0 6px; gap: 2px; z-index: 3; }
+  .dock button { width: 34px; height: 32px; border-radius: 8px; display: grid; place-items: center; border: 0; background: none; color: var(--lb); }
+  .dock button:hover:not(:disabled) { color: var(--tx); background: var(--in); }
+  .dock button.on { background: var(--in); color: var(--tx); }
+  .dock button:disabled { opacity: .35; cursor: default; }
+  .dock .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  .dock .zoom { width: auto; min-width: 58px; padding: 0 6px 0 10px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; color: var(--lb); font-variant-numeric: tabular-nums; }
+  .dock .zoom[aria-expanded=true] { background: var(--in); color: var(--tx); }
+  .zmenu { position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 148px; padding: 4px; border-radius: 10px; background: var(--tb); box-shadow: 0 0 0 .5px var(--pedge), var(--dsh); display: none; flex-direction: column; gap: 1px; }
+  .zmenu.open { display: flex; }
+  .dock .zmenu button { width: 100%; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; color: var(--tx); font-variant-numeric: tabular-nums; }
+  .zmenu .ck { visibility: hidden; color: var(--A); flex: none; }
+  .zmenu [aria-checked=true] .ck { visibility: visible; }
+  .zmenu .pc { margin-left: auto; color: var(--lb); }
+
+  /* floating properties panel */
+  .panel { position: fixed; top: var(--gap); right: var(--gap); bottom: var(--gap); width: var(--pw); background: var(--pan); border: 0; border-radius: 14px; box-shadow: 0 0 0 .5px var(--pedge), var(--sh); /* 0.5 px hairline: Chrome rounds a 0.5 px border up to 1 px, a shadow spread it doesn't */ display: flex; flex-direction: column; overflow: hidden; z-index: 2; transition: background-color .2s; }
+  .tab { padding: 5px 10px; border-radius: 7px; color: var(--lb); font-weight: 500; border: 0; background: none; }
+  .tab[aria-selected=true] { background: var(--in); color: var(--tx); }
+  .scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .sec { padding: 12px 14px 12px; border-bottom: 1px solid var(--line); }
+  .sec:last-child { border-bottom: 0; }
+  .sh { justify-content: space-between; width: 100%; font-weight: 600; font-size: 12px; height: 20px; border: 0; background: none; padding: 0; text-align: left; }
+  .sh svg { color: var(--lb); }
+  .sec[data-closed] .rows { display: none; }
+  .rows { margin-top: 6px; }
+  .r { min-height: 30px; margin-top: 4px; gap: 8px; }
+  .r[hidden] { display: none; }
+  .r > .l { width: 70px; color: var(--lb); flex: none; }
+  .r > .v { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; }
+  .in { height: 30px; border-radius: 8px; background: var(--in); border: 0; display: flex; align-items: center; padding: 0 9px; gap: 7px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; outline: none; }
+  .in:focus-within { box-shadow: inset 0 0 0 1.5px var(--A); }
+  .in input { border: 0; background: none; outline: none; padding: 0; min-width: 0; flex: 1; height: 100%; }
+  .in input::placeholder { color: var(--mut); }
+  .in .ic { color: var(--lb); }
+  .in .u { color: var(--mut); margin-left: auto; }
+  .in .pst { flex: none; width: 22px; height: 22px; margin-right: -5px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--lb); display: grid; place-items: center; cursor: pointer; }
+  .in .pst:hover { color: var(--tx); background: color-mix(in srgb, currentColor 12%, transparent); }
+  .in .pst:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px var(--A); }
+  .in.ro { color: var(--lb); }
+  .sel { position: relative; padding: 0; }
+  .sel select { appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none; width: 100%; height: 100%; padding: 0 28px 0 9px; cursor: pointer; }
+  .sel svg { position: absolute; right: 9px; top: 50%; margin-top: -6.5px; color: var(--lb); pointer-events: none; }
+  input[type=number] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .seg { height: 30px; border-radius: 8px; background: var(--in); display: flex; padding: 2px; flex: 1; min-width: 0; }
+  .seg button { flex: 1; min-width: 0; border: 0; background: none; border-radius: 6px; color: var(--lb); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg button[aria-checked=true] { background: var(--segOn); color: var(--segTx); font-weight: 500; box-shadow: var(--segSh); }
+  #theme button { display: flex; align-items: center; justify-content: center; padding: 0; background: none; color: var(--lb); box-shadow: none; }  /* the theme switch follows the page, never a stale aria-checked */
+  [data-theme=light] #theme [data-theme-set=light], [data-theme=dark] #theme [data-theme-set=dark] { background: var(--segOn); color: var(--segTx); box-shadow: var(--segSh); }
+  .tg { width: 34px; height: 20px; border-radius: 10px; background: var(--inH); position: relative; border: 0; padding: 0; margin-left: auto; flex: none; transition: background-color .15s; }
+  .tg::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+  .tg[aria-checked=true] { background: var(--A); }
+  .tg[aria-checked=true]::after { transform: translateX(14px); background: var(--onA); }
+  .num { flex: none; width: 76px; }
+  .rng { flex: 1; min-width: 0; padding: 0 4px 0 6px; display: flex; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; margin: 0; background: linear-gradient(to right, var(--A) var(--p, 50%), var(--inH) var(--p, 50%)); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--A); }
+  .cv { width: 22px; height: 22px; border-radius: 5px; object-fit: cover; flex: none; background: var(--inH); }
+  .in.cover { padding-left: 4px; }
+  .chip.a { color: var(--A); background: color-mix(in srgb, var(--A) 12%, transparent); margin-left: auto; }
+  .code { flex: none; border-top: 1px solid var(--line); padding: 12px 14px 14px; }
+  .code .hd { justify-content: space-between; font-weight: 600; height: 24px; margin-bottom: 8px; }
+  .ctabs { gap: 2px; margin: 0 auto 0 10px; }
+  .ctabs .tab { padding: 3px 8px; font-size: 11.5px; }
+  .link { border: 0; background: none; color: var(--A); font-weight: 500; gap: 5px; padding: 0; }
+  pre { margin: 0; background: var(--codebg); border-radius: 8px; padding: 10px 12px; font: 11.5px/18px ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; color: var(--tx); }
+  .ct { color: var(--ct); } .ca { color: var(--ca); } .cs { color: var(--cs); } .cp { color: var(--cp); }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -8px); background: var(--tx); color: var(--bg); font-weight: 600; padding: 7px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 5; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* narrow windows: stack the canvas over the panel and let the page scroll */
+  @media (max-width: 899px) {
+    body { overflow: auto; height: auto; }
+    .bar { position: static; padding: 0 12px 0 16px; }
+    .canvas { position: relative; left: auto; top: auto; right: auto; bottom: auto; height: min(78vw, 560px); min-height: 300px; }
+    .dock { position: relative; left: auto; bottom: auto; transform: none; margin: 8px auto 0; width: max-content; }
+    .panel { position: static; width: auto; margin: var(--gap); max-height: none; }
+    .scroll { overflow: visible; }
+  }
+  @media (max-width: 520px) { .brand .lb, .brand .chip, .xp span, .gh .nm { display: none; } .gh .stars { display: none; } .xp, .gh { width: 30px; padding: 0; justify-content: center; }
+    .bar { gap: 8px; padding: 0 12px; } .acts { gap: 6px; } #theme { width: 60px !important; } .brand b { overflow: hidden; text-overflow: ellipsis; } }
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <div class="row brand">
+    <b>vinyl-deck</b><span class="lb">/</span><span class="lb">Demo</span><span class="chip">v0.1 · MIT</span>
+  </div>
+  <div class="row acts">
+    <div class="seg" role="radiogroup" aria-label="Theme" style="flex:none;width:68px" id="theme">
+      <button type="button" role="radio" data-theme-set="light" aria-label="Light theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="margin:auto"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+      <button type="button" role="radio" data-theme-set="dark" aria-label="Dark theme"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" style="margin:auto"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    </div>
+    <a class="btn xp" href="https://x.com/builtbysasha" target="_blank" rel="noopener" aria-label="@builtbysasha on X" title="@builtbysasha on X"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@builtbysasha</span></a>
+    <a class="btn gh" href="https://github.com/madebyalexander/vinyl-deck" target="_blank" rel="noopener" aria-label="vinyl-deck on GitHub"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="nm">vinyl-deck</span><span class="stars" hidden><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><b>0</b></span></a>
+    <button class="btn pri" type="button" data-copy><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>Copy code</button>
+  </div>
+</header>
+
+<main class="canvas" id="canvas" aria-label="Preview">
+  <vinyl-deck id="deck" assets="assets/graphite-xl"></vinyl-deck>
+</main>
+
+<div class="dock row" id="dock" role="toolbar" aria-label="Player">
+  <button type="button" data-call="play" aria-label="play()" title="play()"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.9v14.2c0 .95 1.05 1.5 1.83.96l10.6-7.1c.7-.47.7-1.45 0-1.92L8.83 3.94C8.05 3.4 7 3.95 7 4.9z"/></svg></button>
+  <button type="button" data-call="pause" aria-label="pause()" title="pause()"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5.2" y="3.6" width="4.9" height="16.8" rx="1.5"/><rect x="13.9" y="3.6" width="4.9" height="16.8" rx="1.5"/></svg></button>
+  <button type="button" data-call="next" aria-label="next()" title="next()"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.6v12.8c0 .8.9 1.3 1.6.8l8.6-6.4c.5-.4.5-1.2 0-1.6L5.6 4.8C4.9 4.3 4 4.8 4 5.6z"/><rect x="16.5" y="4.5" width="3.5" height="15" rx="1.2"/></svg></button>
+  <button type="button" data-call="stop" aria-label="stop()" title="stop()"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg></button>
+  <span class="sep"></span><button type="button" class="zoom" id="zoomBtn" aria-haspopup="menu" aria-expanded="false"><span id="zoom">Fit</span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.6 6.1 5 3.7l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="zmenu" id="zmenu" role="menu" aria-label="Zoom"></div>
+</div>
+
+<aside class="panel" id="panel" aria-label="Options">
+  <div class="scroll" id="opts"></div>
+  <div class="code">
+    <div class="row hd"><span>Code</span><div class="row ctabs" role="tablist" aria-label="Code format"><button class="tab" type="button" role="tab" aria-selected="true" aria-controls="code" data-code="html">HTML</button><button class="tab" type="button" role="tab" aria-selected="false" aria-controls="code" data-code="framer">Framer</button></div><button class="row link" type="button" data-copy><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>Copy</button></div>
+    <pre id="code" aria-label="Embed code"></pre>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+  import '../dist/vinyl-deck.js';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const deck = $('#deck'), canvas = $('#canvas'), opts = $('#opts');
+  const CDN = 'https://cdn.jsdelivr.net/npm/vinyl-deck@0.1/dist/vinyl-deck.js';
+  const XL = 'assets/graphite-xl/';
+  const REF = 260;          // the canvas zoom fits this size; smaller sizes show smaller, larger ones zoom the canvas out
+  const HINT = 0.37;        // room the hint needs above (or below) the deck, as a share of the deck's width
+
+  // ——— the options: state, defaults (the component's, except the scene starts with shadow off), and the panel built from data ———
+  const DEF = { source: 'spotify', spotify: 'https://open.spotify.com/track/6LxSe8YmdPxy095Ux6znaQ', title: '', artist: '',
+    'hint-motion': 'rise', copy: 'click to play', 'time-digits': 'instant', 'play-icon': false, sound: true, 'click-sound': 'classic', volume: 15, 'hint-gap': 20,
+    corner: 'bottom-right', ox: 24, oy: 24, size: 200, finish: 'graphite', label: 70, shadow: false };
+  const S = { ...DEF };
+  const ICON = {
+    chev: '<path d="M7 10l5 5 5-5"/>', minus: '<path d="M5 12h14"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    paste: '<rect x="8.5" y="3" width="7" height="4" rx="1"/><path d="M15.5 5H17a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1.5"/>',
+  };
+  const ic = (k, s = 13) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  const SWATCH = { graphite: 'radial-gradient(circle at 35% 30%, #8a8b8f, #3a3b3e 70%)', white: 'radial-gradient(circle at 35% 30%, #fff, #d9d9dc 75%)', aluminium: 'radial-gradient(circle at 35% 30%, #f1f2f4, #a6a9ae 75%)' };
+  const SECTIONS = [
+    ['Track', [
+      ['Link', { k: 'spotify', text: 1, icon: 'link', show: 'spotify', lazy: 1, paste: 1, aria: 'Spotify track link' }],
+      ['Title', { k: 'title', text: 1, ph: 'from the track' }],
+      ['Artist', { k: 'artist', text: 1, ph: 'from the track' }],
+      ['Cover', { cover: 1 }]]],
+    ['Music', [
+      ['Volume', { k: 'volume', range: [0, 100, 1], unit: '%', aria: 'Track volume' }]]],
+    ['Hint', [
+      ['Gap', { k: 'hint-gap', range: [0, 80, 1], unit: 'px', aria: 'Gap between the hint and the deck' }],
+      ['Motion', { k: 'hint-motion', sel: [['rise', 'Rise'], ['stagger', 'Stagger'], ['bloom', 'Bloom'], ['spring', 'Spring'], ['mask', 'Mask']] }],
+      ['Copy', { k: 'copy', text: 1, aria: 'Hint copy' }],
+      ['Digits', { k: 'time-digits', sel: [['instant', 'Instant'], ['roll', 'Roll ★'], ['blur', 'Blur'], ['drop', 'Drop'], ['flip', 'Flip']] }],
+      ['Play icon', { k: 'play-icon', toggle: 1 }]]],
+    ['Sound', [
+      ['Sound', { k: 'sound', toggle: 1 }],
+      ['Click', { k: 'click-sound', sel: [['classic', 'Classic click'], ['tap', 'Soft tap ★'], ['tick', 'Crisp tick'], ['force', 'Force click'], ['pop', 'Pop'], ['key', 'Key switch'], ['off', 'Off']] }]]],
+    ['Deck', [
+      ['Size', { k: 'size', range: [60, 400, 10], unit: 'px' }],
+      ['Label', { k: 'label', range: [30, 100, 1], unit: '%', aria: 'Label brightness' }]]],
+    ['Shadow', [
+      ['Shadow', { k: 'shadow', toggle: 1 }]]],
+  ];
+  const ctl = (l, c) => {
+    const id = c.k ? `c-${c.k}` : '';
+    if (c.seg) return `<div class="seg" role="radiogroup" aria-label="${l}">${c.seg.map(([v, t]) => `<button type="button" role="radio" data-k="${c.k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    if (c.text) return `<label class="in">${c.icon ? `<span class="ic">${ic(c.icon)}</span>` : ''}<input type="text" id="${id}" data-k="${c.k}"${c.lazy ? ' data-lazy' : ''} placeholder="${c.ph || ''}" aria-label="${c.aria || l}" spellcheck="false" autocomplete="off">${c.paste ? `<button type="button" class="pst" data-paste="${id}" aria-label="Paste link" title="Paste">${ic('paste')}</button>` : ''}</label>`;
+    if (c.sel) return `<label class="in sel"><select id="${id}" data-k="${c.k}" aria-label="${c.aria || l}">${c.sel.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>${ic('chev', 13)}</label>`;
+    if (c.toggle) return `<button type="button" class="tg" role="switch" data-k="${c.k}" aria-label="${l}"></button>`;
+    if (c.info) return `<div class="in ro">${c.icon ? `<span class="ic">${ic(c.icon)}</span>` : ''}${c.info}${c.chip ? `<span class="chip" style="margin-left:auto">${c.chip}</span>` : ''}</div>`;
+    if (c.cover) return `<div class="in cover"><img class="cv" id="cv" alt=""><span id="cvName" class="lb" style="overflow:hidden;text-overflow:ellipsis">—</span><span class="chip a">Auto</span></div>`;
+    if (c.range) return `<label class="in num"><input type="number" data-k="${c.k}" data-pair min="${c.range[0]}" max="${c.range[1]}" step="${c.range[2]}" aria-label="${c.aria || l} value"><span class="u">${c.unit}</span></label><div class="rng"><input type="range" id="${id}" data-k="${c.k}" min="${c.range[0]}" max="${c.range[1]}" step="${c.range[2]}" aria-label="${c.aria || l}"></div>`;
+  };
+  opts.innerHTML = SECTIONS.map(([t, rows]) => `<section class="sec"><button type="button" class="row sh" aria-expanded="true">${t}${ic('minus', 14)}</button><div class="rows">` +
+    rows.map(([l, c]) => `<div class="row r"${c.show ? ` data-show="${c.show}"` : ''}><span class="l">${l}</span><div class="v">${ctl(l, c)}</div></div>`).join('') + '</div></section>').join('');
+
+  // ——— state → panel ———
+  function paint() {
+    for (const e of $$('[data-k]', opts)) {
+      const k = e.dataset.k, v = S[k];
+      if (e.dataset.v !== undefined) e.setAttribute('aria-checked', String(e.dataset.v === v));
+      else if (e.classList.contains('tg')) e.setAttribute('aria-checked', String(!!v));
+      else if (document.activeElement !== e && e.value !== String(v)) e.value = v;
+      if (e.type === 'range') e.style.setProperty('--p', ((v - e.min) / (e.max - e.min)) * 100 + '%');
+    }
+    for (const r of $$('[data-show]', opts)) r.hidden = !r.dataset.show.split(' ').includes(S.source);
+    $('[data-call=next]').disabled = S.source !== 'playlist';
+  }
+
+  // ——— state → component (live) and → code ———
+  let man = { w: 343 * 3, h: 223 * 3 };
+  fetch(XL + 'manifest.json').then((r) => r.json()).then((m) => { man = m.stage; apply(); }).catch(() => {});
+  let ZM = 2, zAuto = true;  // canvas zoom: 'fit' or a fixed scale (1 = the deck at its real size); the 200% default shrinks to fit small windows until a zoom is picked
+  const zoom = () => (ZM === 'fit' ? fitZ() : zAuto ? Math.min(ZM, fitZ()) : ZM);
+  function fitZ() {
+    const c = canvas.getBoundingClientRect(), ref = Math.max(S.size, REF), ar = man.h / man.w;
+    const maxW = man.w * Math.min(1, 2 / (devicePixelRatio || 1));        // never past the XL set's natural size (@2x)
+    const wW = c.width - 48, wH = (c.height - 24) / (ar + HINT - 40 / 260 + S['hint-gap'] / ref);   // the deck and its hint sit centred, so offsets don't eat room
+    return Math.max(0.5, Math.min(wW, wH, maxW) / ref);
+  }
+  const set = (a, v) => { if (v == null || v === false) deck.removeAttribute(a); else if (deck.getAttribute(a) !== String(v)) deck.setAttribute(a, v); };
+  function srcAttrs() {
+    return { spotify: S.spotify.trim() || DEF.spotify };
+  }
+  let Z = 1, P = { x: 0, y: 0 };
+  function centre() { // offsets that put the deck + its hint in the middle of the canvas (corner only picks the hint's side)
+    const c = canvas.getBoundingClientRect(), W = S.size * Z, H = W * man.h / man.w;
+    return { x: Math.max(0, (c.width - W) / 2), y: Math.max(0, (c.height - H - Math.max(W, 180) * (HINT - 40 / 260) - S['hint-gap'] * Z) / 2) };
+  }
+  function apply() {
+    Z = zoom(); P = centre();
+    const live = { ...srcAttrs(), title: S.title.trim() || null, artist: S.artist.trim() || null };
+    for (const a of ['src', 'track', 'spotify', 'playlist']) if (!(a in live)) deck.removeAttribute(a);
+    for (const [a, v] of Object.entries(live)) set(a, v);
+    set('hint-motion', S['hint-motion'] === DEF['hint-motion'] ? null : S['hint-motion']);
+    set('copy', S.copy === DEF.copy ? null : S.copy);
+    set('time-digits', S['time-digits'] === DEF['time-digits'] ? null : S['time-digits']);
+    set('play-icon', S['play-icon'] ? '' : null);
+    set('sound', S.sound ? null : 'off');
+    set('volume', S.volume === DEF.volume ? null : S.volume);
+    { const g = Math.round(S['hint-gap'] * Z); set('hint-gap', g === 20 ? null : g); } // the canvas zoom scales the gap
+    set('shadow', S.shadow ? null : 'off');
+    set('click-sound', S['click-sound'] === DEF['click-sound'] ? null : S['click-sound']);
+    set('finish', S.finish === DEF.finish ? null : S.finish);
+    set('corner', S.corner);
+    set('size', Math.round(S.size * Z));
+    set('offset', `${Math.round(P.x)}px ${Math.round(P.y)}px`);
+    deck.style.setProperty('--vd-label-brightness', String(S.label / 100));
+    $('#zoom').textContent = ZM === 'fit' ? 'Fit' : Math.round(Z * 100) + '%';
+    $('#zoom').title = `size ${S.size} shown at ${Z.toFixed(2)}×`;
+    paint(); code();
+  }
+  function codeAttrs() {
+    const a = [], s = srcAttrs(), pub = (v) => v.replaceAll('media/', '/music/');
+    for (const k of ['src', 'track', 'spotify', 'playlist']) if (s[k]) a.push([k, pub(s[k])]);
+    if (S.title.trim()) a.push(['title', S.title.trim()]);
+    if (S.artist.trim()) a.push(['artist', S.artist.trim()]);
+    for (const k of ['hint-motion', 'copy', 'time-digits']) if (S[k] !== DEF[k]) a.push([k, S[k]]);
+    if (S['hint-gap'] !== DEF['hint-gap']) a.push(['hint-gap', String(S['hint-gap'])]);
+    if (S['play-icon']) a.push(['play-icon', true]);
+    if (!S.sound) a.push(['sound', 'off']);
+    if (S.volume !== DEF.volume) a.push(['volume', String(S.volume)]);
+    if (!S.shadow) a.push(['shadow', 'off']);
+    if (S['click-sound'] !== DEF['click-sound']) a.push(['click-sound', S['click-sound']]);
+    if (S.corner !== DEF.corner) a.push(['corner', S.corner]);
+    if (S.ox !== DEF.ox || S.oy !== DEF.oy) a.push(['offset', S.ox === S.oy ? `${S.ox}px` : `${S.ox}px ${S.oy}px`]);
+    if (S.size !== DEF.size) a.push(['size', String(S.size)]);
+    if (S.finish !== DEF.finish) a.push(['finish', S.finish]);
+    if (document.documentElement.dataset.theme === 'dark') a.push(['theme', 'dark']);
+    if (S.label !== DEF.label) a.push(['style', `--vd-label-brightness: ${S.label / 100}`]);
+    return a;
+  }
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const q = (v) => (v.includes('"') ? `'${v.replaceAll("'", '&#39;')}'` : `"${v}"`);
+  let codeText = '', framerText = '', codeTab = 'html', tsx = '';
+  function code() {
+    const a = codeAttrs(), P = (t) => `<span class="cp">${esc(t)}</span>`, T = (t) => `<span class="ct">${t}</span>`, A = (t) => `<span class="ca">${t}</span>`, V = (t) => `<span class="cs">${esc(t)}</span>`;
+    codeText = `<script type="module" src="${CDN}"></` + `script>\n<vinyl-deck` + a.map(([k, v]) => `\n  ${k}${v === true ? '' : '=' + q(v)}`).join('') + `></vinyl-deck>`;
+    framerText = framerCode();
+    $('#code').setAttribute('aria-label', codeTab === 'framer' ? 'Framer code component' : 'Embed code');
+    if (codeTab === 'framer') { $('#code').innerHTML = hlTSX(framerText); return; }
+    $('#code').innerHTML = `${P('<')}${T('script')} ${A('type')}${P('=')}${V('"module"')} ${A('src')}${P('=')}${V(`"${CDN}"`)}${P('></')}${T('script')}${P('>')}\n${P('<')}${T('vinyl-deck')}` +
+      a.map(([k, v]) => `\n  ${A(k)}${v === true ? '' : P('=') + V(q(v))}`).join('') + `${P('></')}${T('vinyl-deck')}${P('>')}`;
+  }
+
+  // ——— Framer: framer/VinylDeck.tsx with the current options as its defaults ———
+  fetch('../framer/VinylDeck.tsx').then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((t) => { tsx = t; code(); }).catch(() => {});
+  function framerCode() {
+    if (!tsx) return '// framer/VinylDeck.tsx could not be loaded';
+    const d = { source: S.source, spotify: S.spotify.trim() || DEF.spotify, title: S.title.trim(), artist: S.artist.trim(),
+      hintMotion: S['hint-motion'], hintGap: S['hint-gap'], copy: S.copy, timeDigits: S['time-digits'], playIcon: S['play-icon'], sound: S.sound, clickSound: S['click-sound'], volume: S.volume,
+      size: S.size, label: S.label, shadow: S.shadow, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' };
+    return tsx.replace(/const DEFAULTS = \{[\s\S]*?\n\}/, 'const DEFAULTS = {\n' + Object.entries(d).map(([k, v]) => `    ${k}: ${JSON.stringify(v)},`).join('\n') + '\n}');
+  }
+  // light TSX highlighting: comments, strings, keywords, object keys
+  const TSX = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|function|const|return|if|else|for|of|new)\b|([A-Za-z_$][\w$]*)(?=\??: )/g;
+  function hlTSX(t) {
+    let o = '', i = 0;
+    for (const m of t.matchAll(TSX)) { o += esc(t.slice(i, m.index)) + `<span class="${m[1] ? 'cp' : m[2] ? 'cs' : m[3] ? 'ct' : 'ca'}">${esc(m[0])}</span>`; i = m.index + m[0].length; }
+    return o + esc(t.slice(i));
+  }
+
+  // ——— panel → state ———
+  const num = (e) => { const st = +e.step || 1; return Math.min(+e.max, Math.max(+e.min, +(Math.round((+e.value || 0) / st) * st).toFixed(2))); };
+  opts.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-k]');
+    if (b && !b.disabled) { S[b.dataset.k] = b.dataset.v !== undefined ? b.dataset.v : !S[b.dataset.k]; apply(); return; }
+    const h = e.target.closest('.sh');
+    if (h) { const s = h.parentElement, closed = s.toggleAttribute('data-closed'); h.setAttribute('aria-expanded', String(!closed)); h.lastElementChild.outerHTML = ic(closed ? 'plus' : 'minus', 14); }
+  });
+  const onInput = (e, commit) => {
+    const t = e.target, k = t.dataset && t.dataset.k;
+    if (!k || t.tagName === 'BUTTON') return;
+    if (t.type === 'number' || t.type === 'range') { if (t.value === '' && !commit) return; S[k] = num(t); }
+    else if (t.tagName === 'SELECT') S[k] = t.value;
+    else { if ('lazy' in t.dataset && !commit) return; S[k] = t.value; }
+    apply();
+  };
+  opts.addEventListener('input', (e) => onInput(e, false));
+  opts.addEventListener('change', (e) => onInput(e, true));
+  opts.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input[data-lazy]')) onInput(e, true); });
+  opts.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-paste]'); if (!b) return;
+    e.preventDefault();
+    const i = document.getElementById(b.dataset.paste);
+    try {
+      const t = (await navigator.clipboard.readText()).trim();
+      if (!t) { toast('Clipboard is empty'); return; }
+      i.value = t; onInput({ target: i }, true); toast('Link pasted');
+    } catch { i.focus(); toast('Press ⌘V to paste'); }
+  });
+
+  // ——— theme, tabs, copy, transport ———
+  const theme = (t) => { document.documentElement.dataset.theme = t; set('theme', t === 'dark' ? 'dark' : null); code(); for (const b of $$('[data-theme-set]')) b.setAttribute('aria-checked', String(b.dataset.themeSet === t)); try { localStorage.setItem('vd-theme', t); } catch (e) {} };
+  for (const b of $$('[data-theme-set]')) b.addEventListener('click', () => theme(b.dataset.themeSet));
+  theme(document.documentElement.dataset.theme);
+  const toast = (t) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1400); };
+  for (const b of $$('[data-code]')) b.addEventListener('click', () => { codeTab = b.dataset.code; for (const u of $$('[data-code]')) u.setAttribute('aria-selected', String(u === b)); code(); $('#code').scrollTop = 0; });
+  for (const b of $$('[data-copy]')) b.addEventListener('click', async () => { const fr = codeTab === 'framer'; try { await navigator.clipboard.writeText(fr ? framerText : codeText); toast(fr ? 'Framer code copied' : 'Code copied'); } catch { toast('Select the code and copy it'); } });
+  // GitHub button: the repo's live star count (cached 10 min per tab; stays hidden if GitHub can't be reached)
+  (async () => {
+    const st = $('.gh .stars'), K = 'vd-stars', c = JSON.parse(sessionStorage.getItem(K) || 'null');
+    let n = c && Date.now() - c.t < 6e5 ? c.n : null;
+    if (n == null) try { const r = await fetch('https://api.github.com/repos/madebyalexander/vinyl-deck'); if (r.ok) { n = (await r.json()).stargazers_count; sessionStorage.setItem(K, JSON.stringify({ n, t: Date.now() })); } } catch {}
+    if (typeof n !== 'number') return;
+    st.querySelector('b').textContent = n < 1000 ? n : (n / 1000).toFixed(n < 1e4 ? 1 : 0).replace(/\.0$/, '') + 'k';
+    st.hidden = false; $('.gh').setAttribute('aria-label', `vinyl-deck on GitHub, ${n} star${n === 1 ? '' : 's'}`);
+  })();
+  for (const b of $$('[data-call]')) b.addEventListener('click', () => deck[b.dataset.call]());
+  const dockState = () => { const s = deck.state; $('[data-call=pause]').classList.toggle('on', s === 'playing'); $('[data-call=play]').classList.toggle('on', s === 'paused'); };
+
+  deck.addEventListener('statechange', dockState);
+  deck.addEventListener('trackchange', (e) => {
+    const m = e.detail.track || {};
+    const cv = $('#cv'); if (m.cover) cv.src = m.cover; else cv.removeAttribute('src');
+    $('#cvName').textContent = m.album || m.title || '—';
+  });
+
+  addEventListener('resize', () => apply());
+  // zoom menu (Framer-like): Fit / 50% / 100% / 150% / 200%
+  const zb = $('#zoomBtn'), zm = $('#zmenu'), ZOOMS = [['fit', 'Fit'], [0.5, '50%'], [1, '100%'], [1.5, '150%'], [2, '200%']];
+  zm.innerHTML = ZOOMS.map(([v, t]) => `<button type="button" role="menuitemradio" data-z="${v}"><svg class="ck" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.6l4.5-5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}${v === 'fit' ? '<span class="pc"></span>' : ''}</button>`).join('');
+  const zOpen = (o) => {
+    zm.classList.toggle('open', o); zb.setAttribute('aria-expanded', String(o));
+    for (const b of zm.children) b.setAttribute('aria-checked', String(b.dataset.z === String(ZM)));
+    zm.querySelector('.pc').textContent = Math.round(fitZ() * 100) + '%';
+  };
+  zb.addEventListener('click', (e) => { e.stopPropagation(); zOpen(!zm.classList.contains('open')); });
+  zm.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-z]'); if (!b) return; ZM = b.dataset.z === 'fit' ? 'fit' : +b.dataset.z; zAuto = false; zOpen(false); apply(); });
+  addEventListener('click', () => zOpen(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && zm.classList.contains('open')) zOpen(false); });
+  // Space anywhere on the page plays and pauses the deck. Typing fields keep their Space, and so does a control reached with the keyboard;
+  // a control focused by a click does not take it, and the deck's own button already handles Space. (:focus-visible can't tell: any key press turns it on.)
+  let byKeys = false;
+  addEventListener('pointerdown', () => { byKeys = false; }, true);
+  addEventListener('keydown', (e) => {
+    if (e.key !== ' ') { byKeys = true; return; }
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    const t = e.target;
+    if (t === deck || t.closest?.('input:not([type=range]):not([type=checkbox]), textarea, select, [contenteditable]')) return;
+    if (t !== document.body && byKeys) return;
+    e.preventDefault(); deck.toggle();
+  });
+  apply();
+  window.__demo = { S, DEF, apply, get Z() { return Z; }, get code() { return codeText; }, get framer() { return framerText; }, get tab() { return codeTab; } };
+</script>
+</body>
+</html>
