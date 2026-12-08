@@ -467,7 +467,7 @@ export class VinylDeck extends HTMLBase {
   private rebuildHints() {
     this.hints?.el.remove();
     this.hints = null;
-    const mo = pick(this.getAttribute('hint-motion'), MOTIONS, 'rise' as Motion), dm = pick(this.getAttribute('time-digits'), DIGITS, 'instant' as DigitMode);
+    const mo = pick(this.getAttribute('hint-motion'), MOTIONS, 'rise' as Motion), dm = pick(this.getAttribute('time-digits'), DIGITS, 'blur' as DigitMode);
     this.hints = new Hints(this.hl, mo, dm, this.reduced);
     this.kick();
   }

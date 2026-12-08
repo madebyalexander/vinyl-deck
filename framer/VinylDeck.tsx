@@ -16,7 +16,7 @@ import { createElement, useEffect, useRef } from "react"
 import type { CSSProperties } from "react"
 import { addPropertyControls, ControlType } from "framer"
 
-const CDN = "https://cdn.jsdelivr.net/npm/vinyl-deck@0.1.1/dist/vinyl-deck.js"
+const CDN = "https://cdn.jsdelivr.net/npm/vinyl-deck@0.1.2/dist/vinyl-deck.js"
 const HINT = 0.37 // room the hint takes above the deck, as a share of its width; below 180 px the hint keeps its 180 px scale
 
 // The demo page's Framer tab writes the options you picked here.
@@ -28,7 +28,7 @@ const DEFAULTS = {
     hintMotion: "rise",
     hintGap: 20,
     copy: "click to play",
-    timeDigits: "instant",
+    timeDigits: "blur",
     playIcon: false,
     sound: true,
     clickSound: "classic",

@@ -51,7 +51,7 @@ The hint starts as the «click to play» pill on hover, then shows now playing f
 | --- | --- | --- |
 | `hint-motion` | `rise`, `stagger`, `bloom`, `spring`, `mask` | `rise` |
 | `hint-gap` | px, `0`–`80`: the gap between the ring tooltip's arrow and the deck's edge, the same at any size; never into the deck | `20` |
-| `time-digits` | `instant`, `roll`, `blur`, `drop`, `flip` | `instant` |
+| `time-digits` | `instant`, `roll`, `blur`, `drop`, `flip` | `blur` |
 | `play-icon` | `on`, `off` (a ▶ glyph in the «click to play» pill) | `off` |
 | `click-sound` | `classic`, `tap`, `tick`, `force`, `pop`, `key`, `off` | `classic` |
 | `sound` | `on`, `off` (all deck sounds: clicks, needle, run-out groove) | `on` |

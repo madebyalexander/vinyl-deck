@@ -1,6 +1,6 @@
 {
   "name": "vinyl-deck",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A small photoreal turntable that sits in a corner of your site and plays a track. Zero-dependency web component.",
   "type": "module",
   "license": "MIT",
